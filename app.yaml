@@ -1,0 +1,12 @@
+runtime: python313
+env: flex
+
+entrypoint: streamlit run main.py --server.port $PORT --server.address 0.0.0.0
+
+resources:
+  cpu: 1
+  memory_gb: 1
+  disk_size_gb: 10
+
+automatic_scaling:
+  max_num_instances: 1
