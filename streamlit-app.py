@@ -3,16 +3,34 @@ import PyPDF2
 import io 
 import os
 from openai import OpenAI
-from dotenv import load_dotenv
+import streamlit as st
 
-load_dotenv()
+# Try to load local .env file if it exists
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    # dotenv not available in Streamlit Cloud, ignore
+    pass
+
+def get_secret(key: str, default: str = None):
+    """
+    Retrieve environment variable:
+    - First check Streamlit secrets (Cloud)
+    - Then check OS environment variables (Local)
+    - Fallback to default if not found
+    """
+    if key in st.secrets:
+        return st.secrets[key]
+    return os.getenv(key, default)
 
 st.set_page_config(page_title="AI Resume Critiquer", page_icon="📜", layout="centered")
 
 st.title("AI Resume Critiquer")
 st.markdown("Upload your resume in PDF format, and let our AI provide you with constructive feedback to help you improve it!")
 
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+# OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+OPENAI_API_KEY = get_secret("OPENAI_API_KEY")
 
 uploaded_file = st.file_uploader("Choose a PDF file", type=["pdf","txt"])
 job_role = st.text_input("Enter the job role you are applying for (optional)")
